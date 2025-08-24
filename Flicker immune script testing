@@ -1,0 +1,39 @@
+
+-- Location: ServerScriptService or wherever your voting logic is
+
+local Players = game:GetService("Players")
+
+-- Table to hold protected players
+local protectedPlayers = {}
+
+-- Function to give protection to a player
+function protectPlayer(BlockingChildern)
+	protectedPlayers[BlockingChildern] = true
+
+-- Function to process voting results
+-- Takes in a table of votes like {["Player1"] = 3, ["Player2"] = 2}
+function processVotes(voteTable)
+	local maxVotes = 0
+	local toBeVotedOut = nil
+
+	for playerName, votes in pairs(voteTable) do
+		if votes > maxVotes then
+			maxVotes = votes
+			toBeVotedOut = playerName
+		end
+	end
+
+	-- Check for protection
+	if toBeVotedOut and protectedPlayers[toBeVotedOut] then
+		print(toBeVotedOut .. " was protected and cannot be voted out.")
+		
+		-- Optionally: Remove protection after one use
+		protectedPlayers[toBeVotedOut] = nil
+
+		-- Choose next highest voted player (optional)
+		voteTable[toBeVotedOut] = 0
+		return processVotes(voteTable) -- Recursively find next player
+	end
+
+	return toBeVotedOut
+end
